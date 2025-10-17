@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>软件工程学院数据中台</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://code.iconify.design/3/3.1.1/iconify.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: #f0f2f5;
+      color: #333;
+      overflow-x: hidden;
+    }
+    .app-container {
+      max-width: 1440px;
+      margin: 0 auto;
+      background: white;
+      min-height: 100vh;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.05);
+    }
+    .app-content {
+      padding: 0 2rem;
+    }
+    .card {
+      @apply bg-white p-5 rounded-lg shadow-sm hover-glow transition-all duration-300;
+      height: 100%;
+    }
+    .hover-glow:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(0, 120, 240, 0.15);
+    }
+    .chart-container {
+      height: 200px;
+      width: 100%;
+    }
+  </style>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#1677ff',
+            light: '#f5f7fb',
+            dark: '#001d66'
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- 顶部导航 -->
+    <header class="bg-white border-b border-gray-200 px-8 py-4 sticky top-0 z-10">
+      <div class="flex justify-between items-center">
+        <h1 class="text-2xl font-bold text-primary">软件工程学院数据中台</h1>
+        <div class="flex items-center space-x-4">
+          <button class="text-gray-500 hover:text-primary">
+            <iconify-icon icon="clarity:notification-solid" width="20"></iconify-icon>
+          </button>
+          <div class="flex items-center">
+            <img src="https://modao.cc/ai/uploads/ai_pics/41/411515/aigp_1760598085.jpeg" class="w-8 h-8 rounded-full" alt="">
+            <span class="ml-2 text-sm">管理员</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 主体内容 -->
+    <main class="app-content pb-12">
+      <div class="mt-8">
+        <h2 class="text-2xl font-bold">学院概览</h2>
+        <p class="text-gray-500 mt-2">综合展示学院本科、研究生、科研、师资等核心指标</p>
+      </div>
+
+      <!-- 顶部 KPI -->
+      <section class="mt-6 grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="card">
+          <h3 class="text-sm text-gray-500">在校学生总数</h3>
+          <div class="text-2xl font-bold mt-1">2,192</div>
+          <div class="text-xs text-green-500 mt-1 flex items-center">
+            <iconify-icon icon="bi:arrow-up" width="14"></iconify-icon><span class="ml-1">同比 +4.3%</span>
+          </div>
+        </div>
+        <div class="card">
+          <h3 class="text-sm text-gray-500">教师人数</h3>
+          <div class="text-2xl font-bold mt-1">152</div>
+          <div class="text-xs text-green-500 mt-1 flex items-center">
+            <iconify-icon icon="bi:arrow-up" width="14"></iconify-icon><span class="ml-1">新增 5 名</span>
+          </div>
+        </div>
+        <div class="card">
+          <h3 class="text-sm text-gray-500">科研项目</h3>
+          <div class="text-2xl font-bold mt-1">76</div>
+          <div class="text-xs text-green-500 mt-1 flex items-center">
+            <iconify-icon icon="bi:arrow-up" width="14"></iconify-icon><span class="ml-1">同比 +12%</span>
+          </div>
+        </div>
+        <div class="card">
+          <h3 class="text-sm text-gray-500">论文发表</h3>
+          <div class="text-2xl font-bold mt-1">235</div>
+          <div class="text-xs text-green-500 mt-1 flex items-center">
+            <iconify-icon icon="bi:arrow-up" width="14"></iconify-icon><span class="ml-1">同比 +9%</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 模块入口 -->
+      <section class="mt-10">
+        <h3 class="text-xl font-semibold mb-4">数据模块入口</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <a href="undergraduate.html" class="card flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <h4 class="font-semibold text-lg">本科教务</h4>
+                <iconify-icon icon="mdi:school" width="24" class="text-primary"></iconify-icon>
+              </div>
+              <p class="text-gray-500 text-sm mt-2">查看本科招生、课程与学生绩点等情况</p>
+            </div>
+            <div id="chart-undergraduate" class="chart-container"></div>
+          </a>
+
+          <a href="graduate.html" class="card flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <h4 class="font-semibold text-lg">研究生教务</h4>
+                <iconify-icon icon="mdi:book-open-variant" width="24" class="text-primary"></iconify-icon>
+              </div>
+              <p class="text-gray-500 text-sm mt-2">分析硕博培养与导师结构分布</p>
+            </div>
+            <div id="chart-graduate" class="chart-container"></div>
+          </a>
+
+          <a href="research.html" class="card flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <h4 class="font-semibold text-lg">科研项目</h4>
+                <iconify-icon icon="mdi:flask" width="24" class="text-primary"></iconify-icon>
+              </div>
+              <p class="text-gray-500 text-sm mt-2">展示科研经费、项目与论文产出情况</p>
+            </div>
+            <div id="chart-research" class="chart-container"></div>
+          </a>
+
+          <a href="#" class="card flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <h4 class="font-semibold text-lg">师资队伍</h4>
+                <iconify-icon icon="mdi:account-group" width="24" class="text-primary"></iconify-icon>
+              </div>
+              <p class="text-gray-500 text-sm mt-2">查看学院师资构成与职称分布</p>
+            </div>
+            <div id="chart-teachers" class="chart-container"></div>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="border-t border-gray-200 py-4 mt-12 px-8 text-center text-sm text-gray-500">
+      © 2025 软件工程学院数据中台 · 首页
+    </footer>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      // 各模块小图
+      const ug = echarts.init(document.getElementById('chart-undergraduate'));
+      ug.setOption({
+        xAxis: { type: 'category', data: ['大一','大二','大三','大四'], show: false },
+        yAxis: { type: 'value', show: false },
+        series: [{ type: 'bar', data: [520,470,450,424], itemStyle: { color: '#1677ff' } }]
+      });
+
+      const pg = echarts.init(document.getElementById('chart-graduate'));
+      pg.setOption({
+        series: [{
+          type: 'pie',
+          radius: ['45%','70%'],
+          data: [
+            { value: 242, name: '硕士' },
+            { value: 86, name: '博士' }
+          ],
+          label: { show: false }
+        }]
+      });
+
+      const rs = echarts.init(document.getElementById('chart-research'));
+      rs.setOption({
+        xAxis: { type: 'category', data: ['国家','省部','横向','校级'], show: false },
+        yAxis: { type: 'value', show: false },
+        series: [{ type: 'bar', data: [24,32,18,8], itemStyle: { color: '#52c41a' } }]
+      });
+
+      const tc = echarts.init(document.getElementById('chart-teachers'));
+      tc.setOption({
+        series: [{
+          type: 'pie',
+          radius: '70%',
+          data: [
+            { value: 28, name: '教授' },
+            { value: 44, name: '副教授' },
+            { value: 32, name: '讲师' },
+            { value: 8, name: '助教' }
+          ],
+          label: { show: false }
+        }]
+      });
+
+      window.addEventListener('resize', () => {
+        ug.resize();
+        pg.resize();
+        rs.resize();
+        tc.resize();
+      });
+    });
+  </script>
+</body>
+</html>

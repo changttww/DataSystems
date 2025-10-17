@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>研究生教务 - 软件工程学院数据中台</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://code.iconify.design/3/3.1.1/iconify.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: #f0f2f5;
+      color: #333;
+      overflow-x: hidden;
+    }
+    .app-container {
+      max-width: 1440px;
+      margin: 0 auto;
+      background: white;
+      min-height: 100vh;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.05);
+    }
+    .app-content {
+      padding: 0 2rem;
+    }
+    .status-warning { color: #faad14; }
+    .status-danger { color: #ff4d4f; }
+    .status-success { color: #52c41a; }
+    .hover-glow:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(0, 120, 240, 0.15);
+    }
+    .card {
+      @apply bg-white p-5 rounded-lg shadow-sm hover-glow transition-all duration-300;
+      height: 100%;
+    }
+    .chart-container {
+      height: 300px;
+      width: 100%;
+    }
+  </style>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#1677ff',
+            light: '#f5f7fb',
+            dark: '#001d66'
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- 顶部导航栏 -->
+    <header class="bg-white border-b border-gray-200 px-8 py-4 sticky top-0 z-10">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center">
+          <a href="index.html" class="text-xl font-bold text-primary flex items-center">
+            <iconify-icon icon="mdi:arrow-left" class="mr-2"></iconify-icon>软件工程学院数据中台
+          </a>
+          <div class="ml-8 flex items-center space-x-4">
+            <select class="bg-gray-100 border-0 rounded px-3 py-1 text-sm">
+              <option>2024学年</option>
+              <option>2023学年</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex items-center space-x-4">
+          <button class="text-gray-500 hover:text-primary">
+            <iconify-icon icon="clarity:notification-solid" width="20"></iconify-icon>
+          </button>
+          <div class="flex items-center">
+            <img src="https://modao.cc/ai/uploads/ai_pics/41/411515/aigp_1760598085.jpeg" class="w-8 h-8 rounded-full" alt="">
+            <span class="ml-2 text-sm">管理员</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 内容 -->
+    <main class="app-content pb-12">
+      <div class="mt-8">
+        <h1 class="text-2xl font-bold">研究生教务分析</h1>
+        <p class="text-gray-500 mt-2">展示研究生招生、导师队伍、科研成果与学位授予等关键指标</p>
+      </div>
+
+      <!-- KPI -->
+      <section class="mt-6 grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="card">
+          <h3 class="text-sm text-gray-500">研究生总人数</h3>
+          <div class="text-2xl font-bold mt-1">328</div>
+          <div class="text-xs text-green-500 mt-1 flex items-center">
+            <iconify-icon icon="bi:arrow-up" width="14"></iconify-icon><span class="ml-1">同比 +5.2%</span>
+          </div>
+        </div>
+        <div class="card">
+          <h3 class="text-sm text-gray-500">硕士研究生</h3>
+          <div class="text-2xl font-bold mt-1">242</div>
+          <div class="text-xs text-green-500 mt-1 flex items-center">
+            <iconify-icon icon="bi:arrow-up" width="14"></iconify-icon><span class="ml-1">同比 +4.1%</span>
+          </div>
+        </div>
+        <div class="card">
+          <h3 class="text-sm text-gray-500">博士研究生</h3>
+          <div class="text-2xl font-bold mt-1">86</div>
+          <div class="text-xs text-green-500 mt-1 flex items-center">
+            <iconify-icon icon="bi:arrow-up" width="14"></iconify-icon><span class="ml-1">同比 +6.7%</span>
+          </div>
+        </div>
+        <div class="card">
+          <h3 class="text-sm text-gray-500">导师人数</h3>
+          <div class="text-2xl font-bold mt-1">112</div>
+          <div class="text-xs text-gray-500 mt-1">含博导 28 人</div>
+        </div>
+      </section>
+
+      <!-- 图表区 -->
+      <section class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="card">
+          <h3 class="font-medium mb-4">研究生类型占比</h3>
+          <div id="pg-type-chart" class="chart-container"></div>
+        </div>
+        <div class="card">
+          <h3 class="font-medium mb-4">招生人数变化趋势</h3>
+          <div id="pg-trend-chart" class="chart-container"></div>
+        </div>
+        <div class="card">
+          <h3 class="font-medium mb-4">导师职称结构</h3>
+          <div id="mentor-rank-chart" class="chart-container"></div>
+        </div>
+        <div class="card">
+          <h3 class="font-medium mb-4">学位授予数量</h3>
+          <div id="degree-stat-chart" class="chart-container"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="border-t border-gray-200 py-4 mt-12 px-8">
+      <div class="text-sm text-gray-500">© 2025 软件工程学院数据中台 · 研究生教务模块</div>
+    </footer>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      // 类型占比
+      const typeChart = echarts.init(document.getElementById('pg-type-chart'));
+      typeChart.setOption({
+        tooltip: { trigger: 'item' },
+        series: [{
+          type: 'pie',
+          radius: ['40%', '70%'],
+          data: [
+            { value: 242, name: '硕士', itemStyle: { color: '#1677ff' } },
+            { value: 86, name: '博士', itemStyle: { color: '#52c41a' } }
+          ],
+          label: { formatter: '{b}: {c} ({d}%)' }
+        }]
+      });
+
+      // 招生趋势
+      const trendChart = echarts.init(document.getElementById('pg-trend-chart'));
+      trendChart.setOption({
+        tooltip: { trigger: 'axis' },
+        xAxis: { type: 'category', data: ['2020', '2021', '2022', '2023', '2024'] },
+        yAxis: { type: 'value' },
+        series: [
+          { name: '硕士', type: 'bar', data: [200, 215, 228, 234, 242], itemStyle: { color: '#1677ff' } },
+          { name: '博士', type: 'bar', data: [60, 72, 78, 81, 86], itemStyle: { color: '#52c41a' } }
+        ],
+        legend: { bottom: 0 }
+      });
+
+      // 导师职称结构
+      const rankChart = echarts.init(document.getElementById('mentor-rank-chart'));
+      rankChart.setOption({
+        tooltip: { trigger: 'item' },
+        series: [{
+          type: 'pie',
+          radius: '65%',
+          data: [
+            { value: 28, name: '教授' },
+            { value: 44, name: '副教授' },
+            { value: 32, name: '讲师' },
+            { value: 8, name: '助教' }
+          ],
+          emphasis: { itemStyle: { shadowBlur: 10, shadowColor: 'rgba(0,0,0,0.3)' } }
+        }]
+      });
+
+      // 学位授予统计
+      const degreeChart = echarts.init(document.getElementById('degree-stat-chart'));
+      degreeChart.setOption({
+        tooltip: { trigger: 'axis' },
+        legend: { bottom: 0 },
+        xAxis: { type: 'category', data: ['2020', '2021', '2022', '2023', '2024'] },
+        yAxis: { type: 'value' },
+        series: [
+          { name: '硕士学位', type: 'line', data: [190, 205, 210, 220, 230] },
+          { name: '博士学位', type: 'line', data: [55, 62, 70, 72, 78] }
+        ]
+      });
+
+      window.addEventListener('resize', () => {
+        typeChart.resize();
+        trendChart.resize();
+        rankChart.resize();
+        degreeChart.resize();
+      });
+    });
+  </script>
+</body>
+</html>
